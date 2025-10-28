@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Vehicle | RideEase</title>
+    <meta name="description" content="Choose your preferred vehicle type for your ride with RideEase">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --accent: #ff006e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links li a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+
+        .nav-links li a:hover::after {
+            width: 80%;
+        }
+
+        .nav-links li a:hover {
+            transform: translateY(-3px);
+        }
+
+        .nav-links li a.active {
+            background: var(--accent);
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.3);
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-login {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-login:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-signup {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-signup:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 0, 110, 0.4);
+        }
+
+        .btn-profile {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-profile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 0, 110, 0.4);
+        }
+
+        .btn-logout {
+            background: #ff4757;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(255, 71, 87, 0.4);
+        }
+
+        .menu-toggle {
+            display: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-toggle:hover {
+            transform: rotate(90deg);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 100px;
+            padding: 2rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* Ride Summary */
+        .ride-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ride-locations {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .location-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .pickup-dot {
+            background: var(--accent);
+        }
+
+        .drop-dot {
+            background: var(--primary);
+        }
+
+        .location-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .location-text div {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .change-location {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .change-location:hover {
+            text-decoration: underline;
+        }
+
+        /* Vehicle Options */
+        .vehicle-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .vehicle-option {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vehicle-option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .vehicle-option.selected {
+            border-color: var(--accent);
+            background: rgba(255, 0, 110, 0.03);
+        }
+
+        .vehicle-option.selected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--accent);
+        }
+
+        .vehicle-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .vehicle-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .vehicle-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .vehicle-details {
+            margin-bottom: 1rem;
+        }
+
+        .vehicle-details p {
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vehicle-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .feature i {
+            color: var(--primary);
+        }
+
+        .eta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .eta i {
+            color: var(--accent);
+        }
+
+        /* Book Button */
+        .book-section {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-book {
+            background: var(--accent);
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-book:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 0, 110, 0.4);
+        }
+
+        .btn-book:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Ride Tracking Modal */
+        .ride-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .ride-container {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .ride-header {
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ride-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close-ride {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-ride:hover {
+            transform: scale(1.2);
+        }
+
+        .ride-info {
+            padding: 1.5rem;
+        }
+
+        .driver-details {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .driver-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .driver-info h4 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.2rem;
+        }
+
+        .driver-info p {
+            margin: 0;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ride-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .ride-map-container {
+            height: 200px;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        #rideMap {
+            height: 100%;
+            width: 100%;
+        }
+
+        .ride-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-cancel-ride {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-cancel-ride:hover {
+            background: #ff3742;
+            transform: translateY(-2px);
+        }
+
+        .btn-complete-ride {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-complete-ride:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* OTP Modal */
+        .otp-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .otp-container {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .otp-header {
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .otp-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close-otp {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close-otp:hover {
+            transform: scale(1.2);
+        }
+
+        .otp-info {
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .otp-message {
+            margin-bottom: 1.5rem;
+            color: var(--gray);
+        }
+
+        .otp-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .otp-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .otp-input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        .otp-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-verify-otp {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-verify-otp:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .vehicle-options {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--primary);
+                flex-direction: column;
+                align-items: center;
+                padding: 2rem 0;
+                clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+                transition: all 0.5s ease;
+            }
+
+            .nav-links.active {
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+            }
+
+            .auth-buttons {
+                display: none;
+            }
+
+            .ride-summary {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .vehicle-options {
+                grid-template-columns: 1fr;
+            }
+
+            .ride-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .ride-actions {
+                flex-direction: column;
+            }
+
+            .otp-input-container {
+                gap: 0.3rem;
+            }
+
+            .otp-input {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i> <span id="successText">Vehicle selected successfully!</span>
+    </div>
+
+    <!-- Ride Tracking Modal -->
+    <div class="ride-modal" id="rideModal">
+        <div class="ride-container">
+            <div class="ride-header">
+                <h3>Your Ride is on the way!</h3>
+                <button class="close-ride" id="closeRide">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ride-info">
+                <div class="driver-details">
+                    <div class="driver-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="driver-info">
+                        <h4 id="driverName">Raj Kumar</h4>
+                        <p><i class="fas fa-star" style="color: gold;"></i> 4.8 (256 ratings)</p>
+                        <p><i class="fas fa-car" id="vehicleIcon"></i> <span id="vehicleDetails">Toyota Etios • TN 09 AB 1234</span></p>
+                    </div>
+                </div>
+                
+                <div class="ride-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="arrivalTime">5 min</div>
+                        <div class="stat-label">Arrival Time</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="rideFare">₹185</div>
+                        <div class="stat-label">Estimated Fare</div>
+                    </div>
+                </div>
+                
+                <div class="ride-map-container">
+                    <div id="rideMap"></div>
+                </div>
+                
+                <div class="ride-actions">
+                    <button class="btn-cancel-ride" id="cancelRide">Cancel Ride</button>
+                    <button class="btn-complete-ride" id="completeRide">Complete Ride</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div class="otp-modal" id="otpModal">
+        <div class="otp-container">
+            <div class="otp-header">
+                <h3>Verify OTP</h3>
+                <button class="close-otp" id="closeOtp">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="otp-info">
+                <div class="otp-message">
+                    <p>Please enter the OTP sent to your mobile number to start the ride</p>
+                    <p><strong>OTP: <span id="otpDisplay">1234</span></strong></p>
+                </div>
+                
+                <div class="otp-input-container">
+                    <input type="text" class="otp-input" maxlength="1" id="otp1">
+                    <input type="text" class="otp-input" maxlength="1" id="otp2">
+                    <input type="text" class="otp-input" maxlength="1" id="otp3">
+                    <input type="text" class="otp-input" maxlength="1" id="otp4">
+                </div>
+                
+                <div class="otp-actions">
+                    <button class="btn-verify-otp" id="verifyOtp">Verify OTP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="logo">
+                <i class="fas fa-car"></i>
+                RideEase
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="ride-easy-ads.html">Ride easy Ads</a></li>
+                <li><a href="safety.html">Safety</a></li>
+                <li><a href="blog.html">Blog</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+            
+            <div class="auth-buttons" id="authButtons">
+                <a href="login.html" class="btn btn-login" id="loginBtn">Login</a>
+                <a href="signup.html" class="btn btn-signup" id="signupBtn">Sign Up</a>
+            </div>
+
+            <div class="auth-buttons" id="userProfile" style="display: none;">
+                <a href="profile.html" class="btn btn-profile" id="profileBtn">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">My Profile</span>
+                </a>
+                <a href="#" class="btn btn-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+            
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-title">
+            <h1>Choose Your Ride</h1>
+            <p>Select the vehicle that best fits your needs and budget</p>
+        </div>
+
+        <!-- Ride Summary -->
+        <div class="ride-summary">
+            <div class="ride-locations">
+                <div class="location-text">
+                    <div>
+                        <span class="location-dot pickup-dot"></span>
+                        <strong>Pickup:</strong> <span id="pickupLocationDisplay">Chennai Central Station</span>
+                    </div>
+                    <div>
+                        <span class="location-dot drop-dot"></span>
+                        <strong>Drop:</strong> <span id="dropLocationDisplay">Chennai International Airport</span>
+                    </div>
+                </div>
+            </div>
+            <a href="index.html" class="change-location">Change Locations</a>
+        </div>
+
+        <!-- Vehicle Options -->
+        <div class="vehicle-options">
+            <div class="vehicle-option" data-type="bike" data-price="50" data-icon="motorcycle">
+                <div class="vehicle-header">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-motorcycle"></i>
+                    </div>
+                    <div>
+                        <div class="vehicle-name">Bike Ride</div>
+                        <div class="vehicle-price">₹50 - ₹150</div>
+                    </div>
+                </div>
+                <div class="vehicle-details">
+                    <p>Quick and affordable for solo travelers</p>
+                    <div class="vehicle-features">
+                        <div class="feature">
+                            <i class="fas fa-user"></i> 1 person
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-suitcase"></i> 1 bag
+                        </div>
+                    </div>
+                </div>
+                <div class="eta">
+                    <i class="fas fa-clock"></i> Arrives in 3-5 minutes
+                </div>
+            </div>
+            
+            <div class="vehicle-option" data-type="economy" data-price="100" data-icon="car">
+                <div class="vehicle-header">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div>
+                        <div class="vehicle-name">Economy Ride</div>
+                        <div class="vehicle-price">₹100 - ₹300</div>
+                    </div>
+                </div>
+                <div class="vehicle-details">
+                    <p>Affordable rides for everyday travel</p>
+                    <div class="vehicle-features">
+                        <div class="feature">
+                            <i class="fas fa-user"></i> 4 people
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-suitcase"></i> 2 bags
+                        </div>
+                    </div>
+                </div>
+                <div class="eta">
+                    <i class="fas fa-clock"></i> Arrives in 5-7 minutes
+                </div>
+            </div>
+            
+            <div class="vehicle-option" data-type="comfort" data-price="150" data-icon="car">
+                <div class="vehicle-header">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div>
+                        <div class="vehicle-name">Comfort Ride</div>
+                        <div class="vehicle-price">₹150 - ₹400</div>
+                    </div>
+                </div>
+                <div class="vehicle-details">
+                    <p>Extra comfort with newer cars</p>
+                    <div class="vehicle-features">
+                        <div class="feature">
+                            <i class="fas fa-user"></i> 4 people
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-suitcase"></i> 3 bags
+                        </div>
+                    </div>
+                </div>
+                <div class="eta">
+                    <i class="fas fa-clock"></i> Arrives in 7-10 minutes
+                </div>
+            </div>
+            
+            <div class="vehicle-option" data-type="premium" data-price="250" data-icon="car">
+                <div class="vehicle-header">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div>
+                        <div class="vehicle-name">Premium Ride</div>
+                        <div class="vehicle-price">₹250 - ₹600</div>
+                    </div>
+                </div>
+                <div class="vehicle-details">
+                    <p>Luxury cars for special occasions</p>
+                    <div class="vehicle-features">
+                        <div class="feature">
+                            <i class="fas fa-user"></i> 4 people
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-suitcase"></i> 4 bags
+                        </div>
+                    </div>
+                </div>
+                <div class="eta">
+                    <i class="fas fa-clock"></i> Arrives in 10-12 minutes
+                </div>
+            </div>
+            
+            <div class="vehicle-option" data-type="suv" data-price="200" data-icon="car">
+                <div class="vehicle-header">
+                    <div class="vehicle-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div>
+                        <div class="vehicle-name">SUV Ride</div>
+                        <div class="vehicle-price">₹200 - ₹500</div>
+                    </div>
+                </div>
+                <div class="vehicle-details">
+                    <p>Spacious SUVs for groups</p>
+                    <div class="vehicle-features">
+                        <div class="feature">
+                            <i class="fas fa-user"></i> 6 people
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-suitcase"></i> 4 bags
+                        </div>
+                    </div>
+                </div>
+                <div class="eta">
+                    <i class="fas fa-clock"></i> Arrives in 8-10 minutes
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Button -->
+        <div class="book-section">
+            <button class="btn-book" id="bookRide" disabled>Book Ride</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // User Session Management
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let rideMap;
+        let selectedVehicle = null;
+        let rideInterval;
+        let otpVerified = false;
+        let rideStarted = false;
+        let distanceTraveled = 0;
+        let totalDistance = 15; // in km
+
+        // Initialize user session
+        function initializeUserSession() {
+            if (currentUser) {
+                // User is logged in
+                document.getElementById('authButtons').style.display = 'none';
+                document.getElementById('userProfile').style.display = 'flex';
+                
+                document.getElementById('userName').textContent = currentUser.name.split(' ')[0];
+            } else {
+                // User is not logged in
+                document.getElementById('authButtons').style.display = 'flex';
+                document.getElementById('userProfile').style.display = 'none';
+            }
+        }
+
+        // Mobile menu toggle
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+            this.querySelector('i').classList.toggle('fa-bars');
+            this.querySelector('i').classList.toggle('fa-times');
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 100) {
+                header.style.background = 'rgba(58, 134, 255, 0.95)';
+                header.style.backdropFilter = 'blur(10px)';
+                header.style.padding = '0.7rem 2rem';
+            } else {
+                header.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+                header.style.backdropFilter = 'none';
+                header.style.padding = '1rem 2rem';
+            }
+        });
+
+        // Vehicle selection
+        document.querySelectorAll('.vehicle-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all options
+                document.querySelectorAll('.vehicle-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Store selected vehicle data
+                selectedVehicle = {
+                    type: this.dataset.type,
+                    price: this.dataset.price,
+                    icon: this.dataset.icon
+                };
+                
+                // Enable book button
+                document.getElementById('bookRide').disabled = false;
+                
+                showSuccessMessage('Vehicle selected successfully!');
+            });
+        });
+
+        // Book Ride functionality
+        document.getElementById('bookRide').addEventListener('click', function() {
+            if (selectedVehicle) {
+                // Update ride details based on selected vehicle
+                updateRideDetails();
+                
+                // Show ride tracking modal
+                showRideTracking();
+                
+                // Generate and display OTP
+                generateOTP();
+            }
+        });
+
+        // Update ride details based on selected vehicle
+        function updateRideDetails() {
+            if (selectedVehicle) {
+                // Set vehicle icon and details
+                document.getElementById('vehicleIcon').className = `fas fa-${selectedVehicle.icon}`;
+                
+                // Set estimated fare based on vehicle type
+                let fare = 0;
+                let vehicleName = '';
+                let vehicleNumber = '';
+                
+                switch(selectedVehicle.type) {
+                    case 'bike':
+                        fare = Math.floor(Math.random() * 100) + 50;
+                        vehicleName = 'Honda Activa';
+                        vehicleNumber = 'TN 09 CD 5678';
+                        break;
+                    case 'economy':
+                        fare = Math.floor(Math.random() * 200) + 100;
+                        vehicleName = 'Toyota Etios';
+                        vehicleNumber = 'TN 09 AB 1234';
+                        break;
+                    case 'comfort':
+                        fare = Math.floor(Math.random() * 250) + 150;
+                        vehicleName = 'Hyundai Creta';
+                        vehicleNumber = 'TN 09 EF 9012';
+                        break;
+                    case 'premium':
+                        fare = Math.floor(Math.random() * 350) + 250;
+                        vehicleName = 'Mercedes-Benz';
+                        vehicleNumber = 'TN 09 GH 3456';
+                        break;
+                    case 'suv':
+                        fare = Math.floor(Math.random() * 300) + 200;
+                        vehicleName = 'Toyota Innova';
+                        vehicleNumber = 'TN 09 IJ 7890';
+                        break;
+                }
+                
+                document.getElementById('rideFare').textContent = `₹${fare}`;
+                document.getElementById('vehicleDetails').textContent = `${vehicleName} • ${vehicleNumber}`;
+            }
+        }
+
+        // Show Ride Tracking Modal
+        function showRideTracking() {
+            document.getElementById('rideModal').style.display = 'flex';
+            initializeRideMap();
+            
+            // Simulate ride progress
+            let timeLeft = 5;
+            rideInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('arrivalTime').textContent = timeLeft + ' min';
+                
+                if (timeLeft <= 0) {
+                    clearInterval(rideInterval);
+                    document.getElementById('arrivalTime').textContent = 'Arrived';
+                    
+                    // Show OTP modal when driver arrives
+                    setTimeout(() => {
+                        document.getElementById('rideModal').style.display = 'none';
+                        document.getElementById('otpModal').style.display = 'flex';
+                    }, 1000);
+                }
+            }, 60000); // Update every minute
+        }
+
+        // Initialize Ride Map
+        function initializeRideMap() {
+            if (!rideMap) {
+                rideMap = L.map('rideMap').setView([13.0827, 80.2707], 13);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(rideMap);
+                
+                // Add pickup and drop markers
+                const pickupLocation = [13.0827, 80.2707]; // Chennai Central
+                const dropLocation = [12.9941, 80.1709]; // Chennai Airport
+                
+                L.marker(pickupLocation)
+                    .addTo(rideMap)
+                    .bindPopup('Pickup Location')
+                    .openPopup();
+                
+                L.marker(dropLocation)
+                    .addTo(rideMap)
+                    .bindPopup('Drop Location');
+                
+                // Add driver marker
+                const driverIcon = L.divIcon({
+                    className: 'car-marker',
+                    html: `<i class="fas fa-car"></i>`,
+                    iconSize: [30, 30]
+                });
+                
+                L.marker([13.0800, 80.2750], { icon: driverIcon })
+                    .addTo(rideMap)
+                    .bindPopup('Your Driver - Raj Kumar');
+                
+                // Draw route (simulated)
+                const routeCoordinates = [
+                    [13.0800, 80.2750], // Driver location
+                    [13.0820, 80.2720],
+                    [13.0830, 80.2710],
+                    pickupLocation // Pickup location
+                ];
+                
+                L.polyline(routeCoordinates, { color: 'blue' }).addTo(rideMap);
+                
+                // Fit map to show all points
+                const group = new L.featureGroup([
+                    L.marker(pickupLocation),
+                    L.marker(dropLocation),
+                    L.marker([13.0800, 80.2750])
+                ]);
+                
+                rideMap.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        // Generate OTP
+        function generateOTP() {
+            const otp = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('otpDisplay').textContent = otp;
+            
+            // Auto-fill OTP for demo purposes
+            document.getElementById('otp1').value = otp.toString()[0];
+            document.getElementById('otp2').value = otp.toString()[1];
+            document.getElementById('otp3').value = otp.toString()[2];
+            document.getElementById('otp4').value = otp.toString()[3];
+        }
+
+        // Verify OTP
+        document.getElementById('verifyOtp').addEventListener('click', function() {
+            const otp1 = document.getElementById('otp1').value;
+            const otp2 = document.getElementById('otp2').value;
+            const otp3 = document.getElementById('otp3').value;
+            const otp4 = document.getElementById('otp4').value;
+            
+            const enteredOTP = otp1 + otp2 + otp3 + otp4;
+            const actualOTP = document.getElementById('otpDisplay').textContent;
+            
+            if (enteredOTP === actualOTP) {
+                otpVerified = true;
+                rideStarted = true;
+                
+                // Close OTP modal
+                document.getElementById('otpModal').style.display = 'none';
+                
+                // Show ride tracking with updated status
+                document.getElementById('rideModal').style.display = 'flex';
+                document.getElementById('rideHeader').textContent = 'Ride in Progress';
+                
+                // Start ride tracking simulation
+                startRideTracking();
+                
+                showSuccessMessage('OTP verified! Your ride has started.');
+            } else {
+                alert('Invalid OTP. Please try again.');
+            }
+        });
+
+        // Start Ride Tracking
+        function startRideTracking() {
+            // Update ride status
+            document.querySelector('.ride-header h3').textContent = 'Ride in Progress';
+            
+            // Update arrival time to show distance instead
+            document.querySelector('.stat-label').textContent = 'Distance Traveled';
+            
+            // Simulate ride progress
+            const rideProgressInterval = setInterval(() => {
+                if (distanceTraveled < totalDistance) {
+                    distanceTraveled += 0.5; // 0.5 km per update
+                    document.getElementById('arrivalTime').textContent = distanceTraveled.toFixed(1) + ' km';
+                    
+                    // Update fare based on distance
+                    const baseFare = parseInt(selectedVehicle.price);
+                    const distanceFare = Math.floor(distanceTraveled * 10);
+                    const totalFare = baseFare + distanceFare;
+                    document.getElementById('rideFare').textContent = `₹${totalFare}`;
+                    
+                    // Update driver position on map
+                    updateDriverPosition();
+                    
+                    if (distanceTraveled >= totalDistance) {
+                        clearInterval(rideProgressInterval);
+                        document.getElementById('arrivalTime').textContent = totalDistance.toFixed(1) + ' km';
+                        
+                        // Enable complete ride button
+                        document.getElementById('completeRide').disabled = false;
+                        
+                        showSuccessMessage('You have reached your destination!');
+                    }
+                }
+            }, 3000); // Update every 3 seconds
+        }
+
+        // Update driver position on map (simulated)
+        function updateDriverPosition() {
+            // This would normally update the driver's position in real-time
+            // For demo, we'll just log the update
+            console.log('Updating driver position...');
+        }
+
+        // Complete Ride
+        document.getElementById('completeRide').addEventListener('click', function() {
+            if (rideStarted && distanceTraveled >= totalDistance) {
+                // Calculate final fare
+                const baseFare = parseInt(selectedVehicle.price);
+                const distanceFare = Math.floor(totalDistance * 10);
+                const totalFare = baseFare + distanceFare;
+                
+                // Store ride details for payment page
+                const rideDetails = {
+                    vehicle: selectedVehicle.type,
+                    distance: totalDistance,
+                    fare: totalFare,
+                    pickup: document.getElementById('pickupLocationDisplay').textContent,
+                    drop: document.getElementById('dropLocationDisplay').textContent
+                };
+                
+                localStorage.setItem('currentRide', JSON.stringify(rideDetails));
+                
+                // Redirect to payment page
+                window.location.href = 'payment-1.html';
+            } else {
+                alert('Please wait until the ride is completed.');
+            }
+        });
+
+        // Cancel Ride
+        document.getElementById('cancelRide').addEventListener('click', function() {
+            if (confirm('Are you sure you want to cancel this ride?')) {
+                closeRideModal();
+                showSuccessMessage('Ride cancelled successfully.');
+            }
+        });
+
+        // Close Ride Tracking Modal
+        function closeRideModal() {
+            document.getElementById('rideModal').style.display = 'none';
+            if (rideMap) {
+                rideMap.remove();
+                rideMap = null;
+            }
+            if (rideInterval) {
+                clearInterval(rideInterval);
+            }
+        }
+
+        // Close OTP Modal
+        function closeOtpModal() {
+            document.getElementById('otpModal').style.display = 'none';
+        }
+
+        // Close ride modal when clicking the close button
+        document.getElementById('closeRide').addEventListener('click', closeRideModal);
+
+        // Close OTP modal when clicking the close button
+        document.getElementById('closeOtp').addEventListener('click', closeOtpModal);
+
+        // OTP input navigation
+        document.querySelectorAll('.otp-input').forEach((input, index) => {
+            input.addEventListener('input', function() {
+                if (this.value.length === 1 && index < 3) {
+                    document.querySelectorAll('.otp-input')[index + 1].focus();
+                }
+            });
+            
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Backspace' && this.value.length === 0 && index > 0) {
+                    document.querySelectorAll('.otp-input')[index - 1].focus();
+                }
+            });
+        });
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const successMessage = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = message;
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            // Clear user data
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            
+            // Update UI
+            initializeUserSession();
+            
+            // Show logout message
+            showSuccessMessage('Logged out successfully!');
+        });
+
+        // Initialize user session on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUserSession();
+            
+            // Get ride details from localStorage
+            const rideDetails = JSON.parse(localStorage.getItem('rideDetails'));
+            if (rideDetails) {
+                document.getElementById('pickupLocationDisplay').textContent = rideDetails.pickup;
+                document.getElementById('dropLocationDisplay').textContent = rideDetails.drop;
+            }
+        });
+    </script>
+</body>
+</html>

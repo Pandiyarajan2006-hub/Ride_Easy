@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - RideEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --accent: #ff006e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-profile {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 0, 110, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Admin Panel */
+        .admin-container {
+            padding: 8rem 2rem 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .admin-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .admin-header h1 {
+            font-size: 3rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .admin-header p {
+            color: var(--gray);
+            font-size: 1.2rem;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .admin-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .admin-section h3 {
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .user-list, .ride-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .user-item, .ride-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .user-item:last-child, .ride-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-info, .ride-info {
+            flex: 1;
+        }
+
+        .user-name, .ride-route {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-email, .ride-details {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .user-status, .ride-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.danger {
+            background: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-container {
+                padding: 6rem 1rem 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="logo">
+                <i class="fas fa-car"></i>
+                RideEase
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#">Dashboard</a></li>
+                <li><a href="#">Users</a></li>
+                <li><a href="#">Rides</a></li>
+                <li><a href="#">Settings</a></li>
+            </ul>
+            
+            <div class="auth-buttons">
+                <a href="index.html" class="btn btn-profile">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Admin Panel -->
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Admin Dashboard</h1>
+            <p>Manage your RideEase platform</p>
+        </div>
+
+        <!-- Statistics -->
+        <div class="admin-stats">
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <div class="number">1,234</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Rides</h3>
+                <div class="number">23</div>
+            </div>
+            <div class="stat-card">
+                <h3>Revenue</h3>
+                <div class="number">₹85,670</div>
+            </div>
+            <div class="stat-card">
+                <h3>Drivers Online</h3>
+                <div class="number">47</div>
+            </div>
+        </div>
+
+        <!-- Users and Rides -->
+        <div class="admin-grid">
+            <div class="admin-section">
+                <h3>Recent Users</h3>
+                <div class="user-list">
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-name">John Doe</div>
+                            <div class="user-email">john.doe@example.com</div>
+                        </div>
+                        <div class="user-status status-active">Active</div>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-name">Sarah Smith</div>
+                            <div class="user-email">sarah.smith@example.com</div>
+                        </div>
+                        <div class="user-status status-active">Active</div>
+                    </div>
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-name">Mike Johnson</div>
+                            <div class="user-email">mike.j@example.com</div>
+                        </div>
+                        <div class="user-status status-active">Active</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h3>Recent Rides</h3>
+                <div class="ride-list">
+                    <div class="ride-item">
+                        <div class="ride-info">
+                            <div class="ride-route">Central Park → Times Square</div>
+                            <div class="ride-details">Today, 3:30 PM • ₹185</div>
+                        </div>
+                        <div class="ride-status status-completed">Completed</div>
+                    </div>
+                    <div class="ride-item">
+                        <div class="ride-info">
+                            <div class="ride-route">Airport → Downtown</div>
+                            <div class="ride-details">Today, 2:15 PM • ₹320</div>
+                        </div>
+                        <div class="ride-status status-completed">Completed</div>
+                    </div>
+                    <div class="ride-item">
+                        <div class="ride-info">
+                            <div class="ride-route">Mall → Residential Area</div>
+                            <div class="ride-details">Today, 1:45 PM • ₹150</div>
+                        </div>
+                        <div class="ride-status status-completed">Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="admin-section">
+            <h3>Quick Actions</h3>
+            <div class="admin-actions">
+                <button class="action-btn">
+                    <i class="fas fa-user-plus"></i>
+                    Add User
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-car"></i>
+                    Manage Drivers
+                </button>
+                <button class="action-btn">
+                    <i class="fas fa-chart-bar"></i>
+                    View Reports
+                </button>
+                <button class="action-btn danger">
+                    <i class="fas fa-cog"></i>
+                    System Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple admin panel functionality
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const action = this.textContent.trim();
+                alert(`Admin action: ${action}\n(This is a demo - real functionality would be implemented with backend)`);
+            });
+        });
+    </script>
+</body>
+</html>

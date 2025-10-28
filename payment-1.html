@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - RideEase | Secure Payment Gateway</title>
+    <meta name="description" content="Complete your ride payment securely with RideEase. Multiple payment options available including UPI, cards, and cash.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --accent: #ff006e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        /* Payment Container */
+        .payment-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .payment-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .payment-header h1 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 2.5rem;
+        }
+
+        .payment-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .payment-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .payment-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Ride Summary */
+        .ride-summary {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .summary-header i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .summary-header h2 {
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .route-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .location-point {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .location-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .location-details h4 {
+            margin: 0 0 0.3rem 0;
+            color: var(--dark);
+        }
+
+        .location-details p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .ride-details {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+        }
+
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--gray);
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .fare-breakdown {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .fare-breakdown h3 {
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .fare-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .fare-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .fare-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e9ecef;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .methods-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .methods-header i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .methods-header h2 {
+            color: var(--dark);
+            margin: 0;
+        }
+
+        .method-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary);
+            background: rgba(58, 134, 255, 0.05);
+        }
+
+        .method-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .method-details {
+            flex: 1;
+        }
+
+        .method-details h4 {
+            margin: 0 0 0.3rem 0;
+            color: var(--dark);
+        }
+
+        .method-details p {
+            margin: 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .method-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .method-radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: none;
+        }
+
+        .payment-method.selected .method-radio::after {
+            display: block;
+        }
+
+        /* UPI Apps */
+        .upi-apps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .upi-app {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upi-app:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .upi-app.selected {
+            border-color: var(--primary);
+            background: rgba(58, 134, 255, 0.05);
+        }
+
+        .upi-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .upi-app span {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Card Form */
+        .card-form {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Payment Actions */
+        .payment-actions {
+            margin-top: 2rem;
+        }
+
+        .btn-pay {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-pay:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 0, 110, 0.3);
+        }
+
+        .btn-pay:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .security-badge i {
+            color: var(--success);
+        }
+
+        /* Success Modal */
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .success-content {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .success-content h2 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .success-content p {
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+
+        .btn-continue {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-continue:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .copyright {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="navbar">
+            <a href="index.html" class="logo">
+                <i class="fas fa-car"></i>
+                RideEase
+            </a>
+        </nav>
+    </header>
+
+    <!-- Payment Container -->
+    <div class="payment-container">
+        <div class="payment-header">
+            <h1>Complete Your Payment</h1>
+            <p>Secure and fast payment processing</p>
+        </div>
+
+        <div class="payment-content">
+            <!-- Ride Summary -->
+            <div class="ride-summary">
+                <div class="summary-header">
+                    <i class="fas fa-receipt"></i>
+                    <h2>Ride Summary</h2>
+                </div>
+
+                <div class="route-info">
+                    <div class="location-point">
+                        <div class="location-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="location-details">
+                            <h4>Pickup Location</h4>
+                            <p id="pickupAddress">Anna Nagar, Chennai</p>
+                        </div>
+                    </div>
+
+                    <div class="location-point">
+                        <div class="location-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="location-details">
+                            <h4>Drop Location</h4>
+                            <p id="dropAddress">T Nagar, Chennai</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ride-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Driver</span>
+                        <span class="detail-value" id="driverName">Raj Kumar</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Vehicle</span>
+                        <span class="detail-value" id="vehicleDetails">Toyota Etios • TN 09 AB 1234</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Distance</span>
+                        <span class="detail-value" id="rideDistance">8.2 km</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Duration</span>
+                        <span class="detail-value" id="rideDuration">22 min</span>
+                    </div>
+                </div>
+
+                <div class="fare-breakdown">
+                    <h3>Fare Breakdown</h3>
+                    <div class="fare-item">
+                        <span>Base Fare</span>
+                        <span>₹80</span>
+                    </div>
+                    <div class="fare-item">
+                        <span>Distance (8.2 km)</span>
+                        <span>₹92</span>
+                    </div>
+                    <div class="fare-item">
+                        <span>Time (22 min)</span>
+                        <span>₹44</span>
+                    </div>
+                    <div class="fare-item">
+                        <span>Service Fee</span>
+                        <span>₹15</span>
+                    </div>
+                    <div class="fare-item">
+                        <span>Taxes</span>
+                        <span>₹9</span>
+                    </div>
+                    <div class="fare-total">
+                        <span>Total Amount</span>
+                        <span id="totalAmount">₹240</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Methods -->
+            <div class="payment-methods">
+                <div class="methods-header">
+                    <i class="fas fa-credit-card"></i>
+                    <h2>Payment Method</h2>
+                </div>
+
+                <div class="method-options">
+                    <!-- UPI Payment -->
+                    <div class="payment-method" data-method="upi" onclick="selectPaymentMethod('upi')">
+                        <div class="method-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="method-details">
+                            <h4>UPI Payment</h4>
+                            <p>Pay using UPI apps</p>
+                        </div>
+                        <div class="method-radio"></div>
+                    </div>
+
+                    <!-- UPI Apps Selection -->
+                    <div class="upi-apps" id="upiApps" style="display: none;">
+                        <div class="upi-app" onclick="selectUPIApp('gpay')">
+                            <div class="upi-icon">
+                                <i class="fab fa-google-pay"></i>
+                            </div>
+                            <span>Google Pay</span>
+                        </div>
+                        <div class="upi-app" onclick="selectUPIApp('phonepe')">
+                            <div class="upi-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <span>PhonePe</span>
+                        </div>
+                        <div class="upi-app" onclick="selectUPIApp('paytm')">
+                            <div class="upi-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <span>Paytm</span>
+                        </div>
+                    </div>
+
+                    <!-- Card Payment -->
+                    <div class="payment-method" data-method="card" onclick="selectPaymentMethod('card')">
+                        <div class="method-icon">
+                            <i class="fas fa-credit-card"></i>
+                        </div>
+                        <div class="method-details">
+                            <h4>Credit/Debit Card</h4>
+                            <p>Pay using your card</p>
+                        </div>
+                        <div class="method-radio"></div>
+                    </div>
+
+                    <!-- Card Form -->
+                    <div class="card-form" id="cardForm">
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date</label>
+                                <input type="text" id="expiryDate" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" placeholder="123" maxlength="3">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardName">Name on Card</label>
+                            <input type="text" id="cardName" placeholder="John Doe">
+                        </div>
+                    </div>
+
+                    <!-- Cash Payment -->
+                    <div class="payment-method" data-method="cash" onclick="selectPaymentMethod('cash')">
+                        <div class="method-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="method-details">
+                            <h4>Cash</h4>
+                            <p>Pay cash to driver</p>
+                        </div>
+                        <div class="method-radio"></div>
+                    </div>
+                </div>
+
+                <div class="payment-actions">
+                    <button class="btn-pay" id="payButton" onclick="processPayment()" disabled>
+                        <i class="fas fa-lock"></i>
+                        Pay ₹240
+                    </button>
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure SSL Encryption</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-content">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>Payment Successful!</h2>
+            <p>Your payment of ₹240 has been processed successfully. Thank you for choosing RideEase!</p>
+            <button class="btn-continue" onclick="goToHome()">Continue to Home</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>Your trusted ride booking service. Fast, reliable, and affordable transportation solutions.</p>
+            <div class="copyright">
+                <p>&copy; 2023 RideEase. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let selectedPaymentMethod = null;
+        let selectedUPIApp = null;
+
+        // Load ride details from localStorage
+        document.addEventListener('DOMContentLoaded', function() {
+            const rideDetails = JSON.parse(localStorage.getItem('currentRide')) || {
+                pickup: 'Anna Nagar, Chennai',
+                drop: 'T Nagar, Chennai',
+                driver: 'Raj Kumar',
+                vehicle: 'Toyota Etios • TN 09 AB 1234',
+                distance: '8.2 km',
+                duration: '22 min',
+                fare: '₹240'
+            };
+
+            document.getElementById('pickupAddress').textContent = rideDetails.pickup;
+            document.getElementById('dropAddress').textContent = rideDetails.drop;
+            document.getElementById('driverName').textContent = rideDetails.driver;
+            document.getElementById('vehicleDetails').textContent = rideDetails.vehicle;
+            document.getElementById('rideDistance').textContent = rideDetails.distance;
+            document.getElementById('rideDuration').textContent = rideDetails.duration;
+            document.getElementById('totalAmount').textContent = rideDetails.fare;
+        });
+
+        // Select payment method
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            selectedUPIApp = null;
+
+            // Remove selected class from all methods
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // Add selected class to clicked method
+            document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+
+            // Show/hide additional options
+            if (method === 'upi') {
+                document.getElementById('upiApps').style.display = 'grid';
+                document.getElementById('cardForm').style.display = 'none';
+            } else if (method === 'card') {
+                document.getElementById('upiApps').style.display = 'none';
+                document.getElementById('cardForm').style.display = 'block';
+            } else {
+                document.getElementById('upiApps').style.display = 'none';
+                document.getElementById('cardForm').style.display = 'none';
+            }
+
+            // Enable pay button for cash, disable for others until details filled
+            if (method === 'cash') {
+                document.getElementById('payButton').disabled = false;
+            } else {
+                document.getElementById('payButton').disabled = true;
+            }
+
+            // Remove selected from UPI apps
+            document.querySelectorAll('.upi-app').forEach(app => {
+                app.classList.remove('selected');
+            });
+        }
+
+        // Select UPI app
+        function selectUPIApp(app) {
+            selectedUPIApp = app;
+
+            // Remove selected class from all UPI apps
+            document.querySelectorAll('.upi-app').forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // Add selected class to clicked app
+            document.querySelectorAll('.upi-app').forEach(el => {
+                if (el.onclick && el.onclick.toString().includes(app)) {
+                    el.classList.add('selected');
+                }
+            });
+
+            // Enable pay button
+            document.getElementById('payButton').disabled = false;
+        }
+
+        // Process payment
+        function processPayment() {
+            if (!selectedPaymentMethod) {
+                alert('Please select a payment method.');
+                return;
+            }
+
+            if (selectedPaymentMethod === 'upi' && !selectedUPIApp) {
+                alert('Please select a UPI app.');
+                return;
+            }
+
+            if (selectedPaymentMethod === 'card') {
+                const cardNumber = document.getElementById('cardNumber').value;
+                const expiryDate = document.getElementById('expiryDate').value;
+                const cvv = document.getElementById('cvv').value;
+                const cardName = document.getElementById('cardName').value;
+
+                if (!cardNumber || !expiryDate || !cvv || !cardName) {
+                    alert('Please fill all card details.');
+                    return;
+                }
+
+                if (!validateCardNumber(cardNumber)) {
+                    alert('Please enter a valid card number.');
+                    return;
+                }
+
+                if (!validateExpiryDate(expiryDate)) {
+                    alert('Please enter a valid expiry date (MM/YY).');
+                    return;
+                }
+
+                if (!validateCVV(cvv)) {
+                    alert('Please enter a valid CVV.');
+                    return;
+                }
+            }
+
+            // Simulate payment processing
+            document.getElementById('payButton').disabled = true;
+            document.getElementById('payButton').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+            setTimeout(() => {
+                document.getElementById('successModal').style.display = 'flex';
+                // Clear ride data from localStorage
+                localStorage.removeItem('currentRide');
+            }, 2000);
+        }
+
+        // Card validation functions
+        function validateCardNumber(number) {
+            const cleaned = number.replace(/\s+/g, '');
+            return /^\d{16}$/.test(cleaned);
+        }
+
+        function validateExpiryDate(date) {
+            return /^\d{2}\/\d{2}$/.test(date);
+        }
+
+        function validateCVV(cvv) {
+            return /^\d{3}$/.test(cvv);
+        }
+
+        // Format card number input
+        document.getElementById('cardNumber')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ');
+            if (formattedValue) {
+                e.target.value = formattedValue;
+            }
+        });
+
+        // Format expiry date input
+        document.getElementById('expiryDate')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+
+        // Go to home page
+        function goToHome() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

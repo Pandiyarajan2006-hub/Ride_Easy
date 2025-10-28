@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - RideEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --accent: #ff006e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite linear;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+            animation-duration: 25s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+            animation-duration: 18s;
+        }
+
+        .shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 70%;
+            animation-delay: 6s;
+            animation-duration: 22s;
+        }
+
+        .shape:nth-child(5) {
+            width: 70px;
+            height: 70px;
+            top: 40%;
+            left: 40%;
+            animation-delay: 8s;
+            animation-duration: 17s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(50px, 50px) rotate(90deg);
+            }
+            50% {
+                transform: translate(100px, 0) rotate(180deg);
+            }
+            75% {
+                transform: translate(50px, -50px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        .signup-container {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 500px;
+            margin: 2rem auto;
+            transform: translateY(30px) scale(0.95);
+            opacity: 0;
+            animation: slideUpScale 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            position: relative;
+        }
+
+        @keyframes slideUpScale {
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .signup-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            border-radius: 25px 25px 0 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            animation: bounceIn 1s ease 0.2s both;
+        }
+
+        @keyframes bounceIn {
+            0% { 
+                transform: scale(0.3) rotate(-180deg); 
+                opacity: 0; 
+            }
+            50% { 
+                transform: scale(1.05) rotate(0deg); 
+            }
+            70% { 
+                transform: scale(0.95) rotate(5deg); 
+            }
+            100% { 
+                transform: scale(1) rotate(0deg); 
+                opacity: 1; 
+            }
+        }
+
+        .logo i {
+            font-size: 2.4rem;
+            color: var(--accent);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { 
+                transform: scale(1); 
+                filter: drop-shadow(0 0 5px var(--accent));
+            }
+            50% { 
+                transform: scale(1.15); 
+                filter: drop-shadow(0 0 20px var(--accent));
+            }
+            100% { 
+                transform: scale(1); 
+                filter: drop-shadow(0 0 5px var(--accent));
+            }
+        }
+
+        .signup-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            animation: fadeInUp 0.8s ease 0.4s both;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.3);
+        }
+
+        .signup-header p {
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease 0.6s both;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .signup-form {
+            padding: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            animation: slideInLeft 0.6s ease both;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 1.2rem 1.5rem;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            font-size: 1rem;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(58, 134, 255, 0.15);
+            outline: none;
+            background: white;
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .form-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.4rem;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 2rem 0 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease 0.5s both;
+        }
+
+        .form-submit:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(58, 134, 255, 0.4);
+        }
+
+        .form-footer {
+            text-align: center;
+            color: var(--gray);
+            animation: fadeInUp 0.6s ease 0.6s both;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .form-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-footer a:hover {
+            color: var(--secondary);
+            text-decoration: underline;
+        }
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .back-home:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(-8px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .phone-format-hint {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .phone-format-hint i {
+            color: var(--accent);
+            font-size: 0.7rem;
+        }
+
+        /* Mobile number validation styles */
+        .phone-input.invalid {
+            border-color: #ff4757;
+            background: #fff5f5;
+        }
+
+        .phone-input.valid {
+            border-color: #2ed573;
+            background: #f0fff4;
+        }
+
+        .password-strength {
+            margin-top: 0.8rem;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 3px;
+        }
+
+        .strength-weak { 
+            background: linear-gradient(135deg, #ff4757, #ff6b81); 
+            width: 33%; 
+        }
+        .strength-medium { 
+            background: linear-gradient(135deg, #ffa502, #ffb142); 
+            width: 66%; 
+        }
+        .strength-strong { 
+            background: linear-gradient(135deg, #2ed573, #1e90ff); 
+            width: 100%; 
+        }
+
+        .password-hint {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-top: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        /* OTP Section */
+        .otp-section {
+            display: none;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            border: 2px solid #e9ecef;
+            animation: slideDownBounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes slideDownBounce {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.9);
+            }
+            70% {
+                transform: translateY(5px) scale(1.02);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .otp-section.active {
+            display: block;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .otp-input {
+            width: 55px;
+            height: 55px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            background: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .otp-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(58, 134, 255, 0.2);
+            outline: none;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .otp-input.filled {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            transform: scale(1.05);
+        }
+
+        .otp-timer {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .otp-timer span {
+            font-weight: 700;
+            color: var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .resend-otp {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .resend-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: underline;
+            transition: all 0.3s ease;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .resend-btn:hover {
+            color: var(--secondary);
+            background: rgba(58, 134, 255, 0.1);
+            transform: scale(1.05);
+        }
+
+        .resend-btn:disabled {
+            color: var(--gray);
+            cursor: not-allowed;
+            text-decoration: none;
+            background: none;
+            transform: none;
+        }
+
+        .btn-verify-otp {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.4rem;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 1rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-verify-otp:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(58, 134, 255, 0.4);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 1.3rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            display: none;
+            animation: slideInBounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-left: 5px solid #2e7d32;
+        }
+
+        @keyframes slideInBounce {
+            0% {
+                transform: translateX(100%) scale(0.3);
+                opacity: 0;
+            }
+            70% {
+                transform: translateX(-10px) scale(1.05);
+            }
+            100% {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* OTP Delivery Simulation */
+        .otp-delivery-simulation {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 4000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .otp-delivery-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .otp-delivery-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .otp-delivery-header i {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .otp-delivery-header h2 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .otp-delivery-body {
+            margin-bottom: 2rem;
+        }
+
+        .otp-delivery-body p {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .otp-code-display {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 2px dashed var(--primary);
+        }
+
+        .otp-code {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 5px;
+            margin: 1rem 0;
+        }
+
+        .otp-delivery-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn-copy-otp {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-copy-otp:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(58, 134, 255, 0.3);
+        }
+
+        .btn-close-simulation {
+            background: transparent;
+            color: var(--gray);
+            border: 2px solid var(--gray);
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-close-simulation:hover {
+            background: var(--gray);
+            color: white;
+        }
+
+        /* Troubleshooting Section */
+        .troubleshooting-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #fff9e6;
+            border-radius: 15px;
+            border-left: 4px solid #ffc107;
+            text-align: left;
+        }
+
+        .troubleshooting-section h4 {
+            color: #e17055;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .troubleshooting-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .troubleshooting-section li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: #2d3436;
+        }
+
+        .troubleshooting-section li i {
+            color: #e17055;
+            margin-top: 3px;
+        }
+
+        /* Special Offers Section */
+        .special-offers {
+            background: linear-gradient(135deg, #fff9db, #ffeaa7);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 4px solid #fdcb6e;
+            animation: fadeInUp 0.6s ease 0.7s both;
+        }
+
+        .special-offers h3 {
+            color: #e17055;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .special-offers ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .special-offers li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #2d3436;
+        }
+
+        .special-offers li i {
+            color: #e17055;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .signup-container {
+                margin: 1rem auto;
+            }
+
+            .signup-header {
+                padding: 2rem 1.5rem;
+            }
+
+            .signup-form {
+                padding: 2rem 1.5rem;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .logo i {
+                font-size: 2rem;
+            }
+
+            .signup-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .otp-inputs {
+                gap: 8px;
+            }
+
+            .otp-input {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+            }
+
+            .otp-delivery-content {
+                padding: 2rem 1.5rem;
+            }
+
+            .otp-code {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .signup-header {
+                padding: 1.5rem 1rem;
+            }
+
+            .signup-form {
+                padding: 1.5rem 1rem;
+            }
+
+            .otp-input {
+                width: 40px;
+                height: 40px;
+                font-size: 1.1rem;
+            }
+
+            .otp-delivery-content {
+                padding: 1.5rem 1rem;
+            }
+
+            .otp-code {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- OTP Delivery Simulation -->
+    <div class="otp-delivery-simulation" id="otpDeliverySimulation">
+        <div class="otp-delivery-content">
+            <div class="otp-delivery-header">
+                <i class="fas fa-mobile-alt"></i>
+                <h2>OTP Sent Successfully!</h2>
+            </div>
+            <div class="otp-delivery-body">
+                <p>We've sent a 6-digit verification code to your phone number:</p>
+                <p id="simulationPhoneNumber" style="font-weight: 600; color: var(--dark);"></p>
+                
+                <div class="otp-code-display">
+                    <p>Your OTP Code is:</p>
+                    <div class="otp-code" id="simulationOtpCode"></div>
+                    <p style="font-size: 0.9rem; color: var(--gray);">This code will expire in 2 minutes</p>
+                </div>
+                
+                <p>If you don't receive the SMS, you can copy the code below and paste it in the verification form.</p>
+            </div>
+            <div class="otp-delivery-footer">
+                <button class="btn-copy-otp" id="copyOtpBtn">
+                    <i class="fas fa-copy"></i> Copy OTP to Clipboard
+                </button>
+                <button class="btn-close-simulation" id="closeSimulationBtn">
+                    Close and Enter OTP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        <i class="fas fa-check-circle"></i> <span id="successText">Account Created Successfully!</span>
+    </div>
+
+    <div class="signup-container">
+        <div class="signup-header">
+            <div class="logo">
+                <i class="fas fa-car"></i>
+                RideEase
+            </div>
+            <h1>Join RideEase Today!</h1>
+            <p>Create your account in seconds and enjoy seamless ride booking experience</p>
+        </div>
+        
+        <div class="signup-form">
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="signupName">
+                        <i class="fas fa-user" style="margin-right: 8px;"></i>
+                        Your Full Name
+                    </label>
+                    <input type="text" id="signupName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupEmail">
+                        <i class="fas fa-envelope" style="margin-right: 8px;"></i>
+                        Email Address
+                    </label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email address" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPhone">
+                        <i class="fas fa-phone" style="margin-right: 8px;"></i>
+                        Phone Number
+                    </label>
+                    <input type="tel" class="phone-input" id="signupPhone" placeholder="Enter your 10-digit mobile number" required maxlength="11">
+                    <div class="phone-format-hint">
+                        <i class="fas fa-info-circle"></i>
+                        Enter your 10-digit mobile number starting with 6, 7, 8, or 9
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPassword">
+                        <i class="fas fa-lock" style="margin-right: 8px;"></i>
+                        Create Password
+                    </label>
+                    <input type="password" id="signupPassword" placeholder="Create a strong password" required minlength="6">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="passwordStrength"></div>
+                    </div>
+                    <div class="password-hint" id="passwordHint">
+                        Use 6+ characters with letters, numbers & symbols for better security
+                    </div>
+                </div>
+
+                <!-- Special Offers for New Users -->
+                <div class="special-offers">
+                    <h3><i class="fas fa-gift"></i> Special Welcome Offers!</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Get ₹100 free ride credit on your first ride</li>
+                        <li><i class="fas fa-check-circle"></i> 20% off on your next 3 rides</li>
+                        <li><i class="fas fa-check-circle"></i> Priority customer support</li>
+                        <li><i class="fas fa-check-circle"></i> Exclusive member-only discounts</li>
+                    </ul>
+                </div>
+                
+                <!-- OTP Section -->
+                <div class="otp-section" id="otpSection">
+                    <h3 style="text-align: center; margin-bottom: 1rem; color: var(--dark);">
+                        <i class="fas fa-shield-alt" style="margin-right: 10px;"></i>
+                        Verify Your Phone Number
+                    </h3>
+                    <p style="text-align: center; margin-bottom: 1.5rem; color: var(--gray); font-size: 0.95rem;">
+                        We've sent a 6-digit verification code to your phone number for security purposes
+                    </p>
+                    
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-input" maxlength="1" data-index="1" inputmode="numeric">
+                        <input type="text" class="otp-input" maxlength="1" data-index="2" inputmode="numeric">
+                        <input type="text" class="otp-input" maxlength="1" data-index="3" inputmode="numeric">
+                        <input type="text" class="otp-input" maxlength="1" data-index="4" inputmode="numeric">
+                        <input type="text" class="otp-input" maxlength="1" data-index="5" inputmode="numeric">
+                        <input type="text" class="otp-input" maxlength="1" data-index="6" inputmode="numeric">
+                    </div>
+                    
+                    <div class="otp-timer" id="otpTimer">
+                        <i class="fas fa-clock" style="margin-right: 8px;"></i>
+                        Code expires in: <span id="timer">02:00</span>
+                    </div>
+                    
+                    <div class="resend-otp">
+                        <button type="button" class="resend-btn" id="resendOtp" disabled>
+                            <i class="fas fa-redo" style="margin-right: 8px;"></i>
+                            Resend OTP
+                        </button>
+                    </div>
+                    
+                    <!-- Troubleshooting Section -->
+                    <div class="troubleshooting-section">
+                        <h4><i class="fas fa-question-circle"></i> Not receiving the OTP?</h4>
+                        <ul>
+                            <li><i class="fas fa-check"></i> Check if your phone number is correct</li>
+                            <li><i class="fas fa-check"></i> Ensure you have good network reception</li>
+                            <li><i class="fas fa-check"></i> Wait for a few minutes - SMS delivery can sometimes be delayed</li>
+                            <li><i class="fas fa-check"></i> Try the "Resend OTP" option if you haven't received it in 2 minutes</li>
+                            <li><i class="fas fa-check"></i> Contact customer support if the issue persists</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="button" class="btn-verify-otp" id="verifyOtp">
+                        <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+                        Verify & Create Account
+                    </button>
+                </div>
+                
+                <button type="button" class="form-submit" id="sendOtpBtn">
+                    <i class="fas fa-paper-plane" style="margin-right: 8px;"></i>
+                    Send Verification Code
+                </button>
+            </form>
+            
+            <div class="form-footer">
+                <p>Already have an account? 
+                    <a href="login.html" style="font-weight: 600;">
+                        <i class="fas fa-sign-in-alt" style="margin-right: 5px;"></i>
+                        Login here
+                    </a>
+                </p>
+                <a href="index.html" class="back-home">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let generatedOtp = '';
+        let otpTimer;
+        let timeLeft = 120; // 2 minutes in seconds
+
+        // Show success message
+        function showSuccessMessage(message) {
+            const successMessage = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            
+            successText.textContent = message;
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show error message
+        function showErrorMessage(message) {
+            alert(message); // Simple alert for errors
+        }
+
+        // Validate mobile number (6,7,8,9 only)
+        function validateMobileNumber(phone) {
+            const phoneRegex = /^[6-9]\d{9}$/; // Indian mobile numbers start with 6-9 and have 10 digits
+            return phoneRegex.test(phone);
+        }
+
+        // Check password strength
+        function checkPasswordStrength(password) {
+            const strengthBar = document.getElementById('passwordStrength');
+            const hint = document.getElementById('passwordHint');
+            
+            let strength = 0;
+            let feedback = '';
+
+            if (password.length >= 6) strength++;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+
+            strengthBar.className = 'strength-bar';
+            
+            switch(true) {
+                case (strength <= 2):
+                    strengthBar.classList.add('strength-weak');
+                    feedback = 'Weak password - try adding more characters and variety';
+                    break;
+                case (strength === 3):
+                    strengthBar.classList.add('strength-medium');
+                    feedback = 'Medium strength - good start but could be stronger';
+                    break;
+                case (strength === 4):
+                    strengthBar.classList.add('strength-medium');
+                    feedback = 'Strong password - almost there!';
+                    break;
+                case (strength >= 5):
+                    strengthBar.classList.add('strength-strong');
+                    feedback = 'Very strong password! Excellent security';
+                    break;
+            }
+            
+            hint.textContent = feedback;
+        }
+
+        // Generate random 6-digit OTP
+        function generateOTP() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // Start OTP timer
+        function startOTPTimer() {
+            const timerElement = document.getElementById('timer');
+            const resendBtn = document.getElementById('resendOtp');
+            
+            timeLeft = 120;
+            resendBtn.disabled = true;
+            resendBtn.innerHTML = '<i class="fas fa-redo" style="margin-right: 8px;"></i> Resend OTP';
+            timerElement.style.color = '#ff006e';
+            
+            otpTimer = setInterval(() => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(otpTimer);
+                    resendBtn.disabled = false;
+                    timerElement.textContent = '00:00';
+                    timerElement.style.color = '#ff4757';
+                } else {
+                    timeLeft--;
+                    
+                    // Change color when time is running out
+                    if (timeLeft <= 30) {
+                        timerElement.style.color = '#ffa502';
+                    }
+                }
+            }, 1000);
+        }
+
+        // Reset OTP inputs
+        function resetOTPInputs() {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            otpInputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled');
+            });
+            otpInputs[0].focus();
+        }
+
+        // Validate form inputs
+        function validateForm() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const phoneInput = document.getElementById('signupPhone');
+            
+            // Reset validation styles
+            phoneInput.classList.remove('invalid', 'valid');
+            
+            if (!name || !email || !phone || !password) {
+                showErrorMessage('Please fill in all fields.');
+                return false;
+            }
+            
+            // Name validation
+            if (name.length < 2) {
+                showErrorMessage('Please enter your full name (minimum 2 characters).');
+                return false;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showErrorMessage('Please enter a valid email address.');
+                return false;
+            }
+            
+            // Phone validation - FIXED: Now accepts 10 digits starting with 6,7,8,9
+            const cleanPhone = phone.replace(/\D/g, '');
+            if (!validateMobileNumber(cleanPhone)) {
+                phoneInput.classList.add('invalid');
+                showErrorMessage('Please enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.');
+                return false;
+            }
+            
+            phoneInput.classList.add('valid');
+            
+            // Password validation (at least 6 characters)
+            if (password.length < 6) {
+                showErrorMessage('Password must be at least 6 characters long.');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Show OTP delivery simulation
+        function showOtpDeliverySimulation(phoneNumber, otp) {
+            const simulation = document.getElementById('otpDeliverySimulation');
+            const phoneDisplay = document.getElementById('simulationPhoneNumber');
+            const otpDisplay = document.getElementById('simulationOtpCode');
+            
+            phoneDisplay.textContent = phoneNumber;
+            otpDisplay.textContent = otp;
+            
+            simulation.style.display = 'flex';
+        }
+
+        // Close OTP delivery simulation
+        function closeOtpDeliverySimulation() {
+            const simulation = document.getElementById('otpDeliverySimulation');
+            simulation.style.display = 'none';
+        }
+
+        // Copy OTP to clipboard
+        function copyOtpToClipboard(otp) {
+            navigator.clipboard.writeText(otp).then(() => {
+                const copyBtn = document.getElementById('copyOtpBtn');
+                const originalText = copyBtn.innerHTML;
+                
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> OTP Copied!';
+                copyBtn.style.background = 'linear-gradient(135deg, #2ed573, #1e90ff)';
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy OTP: ', err);
+                showErrorMessage('Failed to copy OTP to clipboard. Please copy it manually.');
+            });
+        }
+
+        // Format phone number as user types
+        document.getElementById('signupPhone').addEventListener('input', function(e) {
+            const phone = e.target.value.replace(/\D/g, '');
+            const phoneInput = document.getElementById('signupPhone');
+            
+            // Format phone number with space after 5 digits
+            if (phone.length > 5) {
+                e.target.value = phone.replace(/(\d{5})(\d{0,5})/, '$1 $2');
+            } else {
+                e.target.value = phone;
+            }
+            
+            // Validation styling
+            const cleanPhone = phone.replace(/\s/g, '');
+            if (cleanPhone.length === 10) {
+                if (validateMobileNumber(cleanPhone)) {
+                    phoneInput.classList.remove('invalid');
+                    phoneInput.classList.add('valid');
+                } else {
+                    phoneInput.classList.remove('valid');
+                    phoneInput.classList.add('invalid');
+                }
+            } else {
+                phoneInput.classList.remove('valid', 'invalid');
+            }
+        });
+
+        // Send OTP functionality
+        document.getElementById('sendOtpBtn').addEventListener('click', function() {
+            if (!validateForm()) {
+                return;
+            }
+            
+            const sendOtpBtn = this;
+            const originalText = sendOtpBtn.innerHTML;
+            
+            // Show loading state
+            sendOtpBtn.innerHTML = '<div class="loading"></div> Sending OTP...';
+            sendOtpBtn.disabled = true;
+
+            setTimeout(() => {
+                // Generate OTP
+                generatedOtp = generateOTP();
+                
+                // Show OTP section with animation
+                const otpSection = document.getElementById('otpSection');
+                otpSection.style.display = 'block';
+                setTimeout(() => {
+                    otpSection.classList.add('active');
+                }, 10);
+                
+                // Change button text and style
+                sendOtpBtn.innerHTML = '<i class="fas fa-redo" style="margin-right: 8px;"></i> Resend Code';
+                sendOtpBtn.disabled = false;
+                
+                // Start timer
+                startOTPTimer();
+                
+                // Reset OTP inputs
+                resetOTPInputs();
+                
+                // Get user details for message
+                const phoneNumber = document.getElementById('signupPhone').value.replace(/\s/g, '');
+                const name = document.getElementById('signupName').value.split(' ')[0];
+                
+                // Show OTP delivery simulation
+                showOtpDeliverySimulation(phoneNumber, generatedOtp);
+                
+                // Show success message with formatted phone number
+                showSuccessMessage(`Verification code sent to ${phoneNumber}`);
+                
+                // In real application, you would send the OTP via SMS gateway
+                console.log(`OTP ${generatedOtp} sent to ${phoneNumber} for user ${name}`);
+                
+            }, 1500); // Simulate API call delay
+        });
+
+        // Resend OTP functionality
+        document.getElementById('resendOtp').addEventListener('click', function() {
+            if (this.disabled) return;
+
+            const resendBtn = this;
+            resendBtn.innerHTML = '<div class="loading"></div> Resending...';
+            resendBtn.disabled = true;
+
+            setTimeout(() => {
+                // Generate new OTP
+                generatedOtp = generateOTP();
+                
+                // Restart timer
+                clearInterval(otpTimer);
+                startOTPTimer();
+                
+                // Reset OTP inputs
+                resetOTPInputs();
+                
+                // Get user details
+                const phoneNumber = document.getElementById('signupPhone').value.replace(/\s/g, '');
+                
+                // Show OTP delivery simulation again
+                showOtpDeliverySimulation(phoneNumber, generatedOtp);
+                
+                // Show success message
+                showSuccessMessage(`New verification code sent to ${phoneNumber}`);
+                
+                // In real application, you would resend the OTP via SMS gateway
+                console.log(`New OTP ${generatedOtp} sent to ${phoneNumber}`);
+                
+                resendBtn.innerHTML = '<i class="fas fa-redo" style="margin-right: 8px;"></i> Resend OTP';
+            }, 1500);
+        });
+
+        // OTP input navigation
+        document.querySelectorAll('.otp-input').forEach((input, index, inputs) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                if (value.length === 1 && /[0-9]/.test(value)) {
+                    input.classList.add('filled');
+                    if (index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                } else if (value.length === 1) {
+                    e.target.value = '';
+                    input.classList.remove('filled');
+                }
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && e.target.value === '') {
+                    input.classList.remove('filled');
+                    if (index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                }
+            });
+        });
+
+        // Verify OTP functionality
+        document.getElementById('verifyOtp').addEventListener('click', function() {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            let enteredOtp = '';
+            
+            otpInputs.forEach(input => {
+                enteredOtp += input.value;
+            });
+            
+            if (enteredOtp.length !== 6) {
+                showErrorMessage('Please enter the complete 6-digit verification code.');
+                return;
+            }
+            
+            if (enteredOtp === generatedOtp) {
+                // OTP verified successfully
+                clearInterval(otpTimer);
+                
+                // Get form data
+                const name = document.getElementById('signupName').value;
+                const email = document.getElementById('signupEmail').value;
+                const phone = document.getElementById('signupPhone').value.replace(/\s/g, '');
+                const password = document.getElementById('signupPassword').value;
+                
+                // Create comprehensive user object with special offers
+                const currentUser = {
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    joinDate: new Date().toISOString(),
+                    memberSince: new Date().toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    }),
+                    rides: 0,
+                    rating: '5.0',
+                    walletBalance: 100, // ₹100 welcome bonus
+                    specialOffers: {
+                        firstRideCredit: 100,
+                        nextThreeRidesDiscount: 20,
+                        isNewUser: true,
+                        offerExpiry: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 days from now
+                    },
+                    preferences: {
+                        notifications: true,
+                        smsAlerts: true,
+                        emailUpdates: true,
+                        rideType: 'economy'
+                    }
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('userEmail', email);
+                localStorage.setItem('userPhone', phone);
+                localStorage.setItem('userJoinDate', currentUser.joinDate);
+                
+                // Show success message with special offers
+                showSuccessMessage('🎉 Account Created Successfully! ₹100 credit added to your wallet + 20% off on next 3 rides!');
+                
+                // Add celebration effect to button
+                this.innerHTML = '<i class="fas fa-check" style="margin-right: 8px;"></i> Verified! Redirecting...';
+                this.style.background = 'linear-gradient(135deg, #2ed573, #1e90ff)';
+                this.disabled = true;
+                
+                // Redirect to home page after delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+            } else {
+                showErrorMessage('Invalid verification code. Please try again.');
+                resetOTPInputs();
+            }
+        });
+
+        // Password strength checker
+        document.getElementById('signupPassword').addEventListener('input', function(e) {
+            checkPasswordStrength(e.target.value);
+        });
+
+        // Copy OTP button
+        document.getElementById('copyOtpBtn').addEventListener('click', function() {
+            copyOtpToClipboard(generatedOtp);
+        });
+
+        // Close simulation button
+        document.getElementById('closeSimulationBtn').addEventListener('click', function() {
+            closeOtpDeliverySimulation();
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                showSuccessMessage('Welcome back! Redirecting to homepage...');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            }
+            
+            // Set focus to first input
+            document.getElementById('signupName').focus();
+        });
+    </script>
+</body>
+</html>

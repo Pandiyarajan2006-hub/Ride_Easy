@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride History - RideEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #3a86ff;
+            --secondary: #8338ec;
+            --accent: #ff006e;
+            --dark: #1a1a2e;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Animation */
+        .background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite linear;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+            animation-duration: 25s;
+        }
+
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 80%;
+            left: 20%;
+            animation-delay: 4s;
+            animation-duration: 18s;
+        }
+
+        .shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 70%;
+            animation-delay: 6s;
+            animation-duration: 22s;
+        }
+
+        .shape:nth-child(5) {
+            width: 70px;
+            height: 70px;
+            top: 40%;
+            left: 40%;
+            animation-delay: 8s;
+            animation-duration: 17s;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(50px, 50px) rotate(90deg);
+            }
+            50% {
+                transform: translate(100px, 0) rotate(180deg);
+            }
+            75% {
+                transform: translate(50px, -50px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Page Header */
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .page-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray);
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        /* Ride History Section */
+        .ride-history-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .section-title h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background: #f8f9fa;
+            color: var(--dark);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Ride List */
+        .ride-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .ride-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .ride-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .ride-route {
+            flex: 1;
+        }
+
+        .ride-from, .ride-to {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        .location-icon.from {
+            background: var(--accent);
+        }
+
+        .location-icon.to {
+            background: var(--primary);
+        }
+
+        .location-text {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .ride-arrow {
+            text-align: center;
+            margin: 0.3rem 0;
+            color: var(--gray);
+        }
+
+        .ride-details {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .detail-item i {
+            color: var(--primary);
+        }
+
+        .ride-amount {
+            text-align: right;
+        }
+
+        .amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .ride-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-upcoming {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .no-rides {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .no-rides i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #e9ecef;
+        }
+
+        .no-rides h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .no-rides p {
+            font-size: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .main-container {
+                padding: 0 1rem;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .ride-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .ride-amount {
+                text-align: left;
+                width: 100%;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .filter-options {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                padding: 1.5rem;
+            }
+
+            .ride-history-section {
+                padding: 1.5rem;
+            }
+
+            .ride-details {
+                gap: 1rem;
+            }
+
+            .filter-options {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Animation -->
+    <div class="background-animation">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-car"></i>
+            RideEase
+        </div>
+        <nav class="nav-links">
+            <a href="index.html"><i class="fas fa-home"></i> Home</a>
+            <a href="rides.html" class="active"><i class="fas fa-history"></i> Ride History</a>
+            <a href="wallet.html"><i class="fas fa-wallet"></i> Wallet</a>
+            <a href="profile.html"><i class="fas fa-user"></i> Profile</a>
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-icon">
+                <i class="fas fa-history"></i>
+            </div>
+            <h1 class="page-title">Ride History</h1>
+            <p class="page-subtitle">Track all your past and upcoming rides</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-car-side"></i>
+                </div>
+                <div class="stat-value" id="totalRides">0</div>
+                <div class="stat-label">Total Rides</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-rupee-sign"></i>
+                </div>
+                <div class="stat-value" id="totalSpent">₹0</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-road"></i>
+                </div>
+                <div class="stat-value" id="totalDistance">0 km</div>
+                <div class="stat-label">Distance Traveled</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-value" id="totalTime">0 hrs</div>
+                <div class="stat-label">Time in Rides</div>
+            </div>
+        </div>
+
+        <!-- Ride History Section -->
+        <div class="ride-history-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-list"></i>
+                    <h2>Your Rides</h2>
+                </div>
+                <div class="filter-options">
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">All Rides</option>
+                        <option value="completed">Completed</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <select class="filter-select" id="timeFilter">
+                        <option value="all">All Time</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="ride-list" id="rideList">
+                <!-- Ride items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample ride data
+        const sampleRides = [
+            {
+                id: 1,
+                from: "MG Road, Bangalore",
+                to: "Kempegowda International Airport",
+                date: "2024-01-15",
+                time: "14:30",
+                duration: "45 min",
+                distance: "38 km",
+                amount: 450,
+                rideType: "Comfort",
+                status: "completed",
+                driver: "Raj Kumar",
+                vehicle: "Hyundai Creta"
+            },
+            {
+                id: 2,
+                from: "Koramangala",
+                to: "Electronic City",
+                date: "2024-01-14",
+                time: "09:15",
+                duration: "35 min",
+                distance: "22 km",
+                amount: 280,
+                rideType: "Economy",
+                status: "completed",
+                driver: "Priya Sharma",
+                vehicle: "Maruti Suzuki Swift"
+            },
+            {
+                id: 3,
+                from: "Home",
+                to: "Office - Manyata Tech Park",
+                date: "2024-01-16",
+                time: "08:00",
+                duration: "25 min",
+                distance: "15 km",
+                amount: 180,
+                rideType: "Economy",
+                status: "upcoming",
+                driver: "Amit Patel",
+                vehicle: "Tata Tiago"
+            },
+            {
+                id: 4,
+                from: "Commercial Street",
+                to: "Phoenix Marketcity",
+                date: "2024-01-13",
+                time: "16:45",
+                duration: "20 min",
+                distance: "12 km",
+                amount: 150,
+                rideType: "Premium",
+                status: "completed",
+                driver: "Sneha Reddy",
+                vehicle: "Honda City"
+            },
+            {
+                id: 5,
+                from: "Indiranagar",
+                to: "Whitefield",
+                date: "2024-01-12",
+                time: "11:30",
+                duration: "40 min",
+                distance: "28 km",
+                amount: 320,
+                rideType: "SUV",
+                status: "cancelled",
+                driver: "Karthik Nair",
+                vehicle: "Toyota Innova"
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = JSON.parse(currentUser);
+            
+            // Update stats
+            updateStats();
+            
+            // Load ride history
+            loadRideHistory();
+            
+            // Setup filters
+            setupFilters();
+            
+            // Logout functionality
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            });
+        });
+
+        function updateStats() {
+            const completedRides = sampleRides.filter(ride => ride.status === 'completed');
+            const totalRides = completedRides.length;
+            const totalSpent = completedRides.reduce((sum, ride) => sum + ride.amount, 0);
+            const totalDistance = completedRides.reduce((sum, ride) => sum + parseInt(ride.distance), 0);
+            const totalTime = completedRides.reduce((sum, ride) => sum + parseInt(ride.duration), 0);
+
+            document.getElementById('totalRides').textContent = totalRides;
+            document.getElementById('totalSpent').textContent = `₹${totalSpent}`;
+            document.getElementById('totalDistance').textContent = `${totalDistance} km`;
+            document.getElementById('totalTime').textContent = `${totalTime} min`;
+        }
+
+        function loadRideHistory(filteredRides = sampleRides) {
+            const rideList = document.getElementById('rideList');
+            
+            if (filteredRides.length === 0) {
+                rideList.innerHTML = `
+                    <div class="no-rides">
+                        <i class="fas fa-car-side"></i>
+                        <h3>No rides found</h3>
+                        <p>No rides match your current filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            rideList.innerHTML = '';
+
+            filteredRides.forEach(ride => {
+                const rideItem = document.createElement('div');
+                rideItem.className = 'ride-item';
+                
+                const statusClass = `status-${ride.status}`;
+                const statusText = ride.status.charAt(0).toUpperCase() + ride.status.slice(1);
+                
+                rideItem.innerHTML = `
+                    <div class="ride-header">
+                        <div class="ride-route">
+                            <div class="ride-from">
+                                <div class="location-icon from">
+                                    <i class="fas fa-circle"></i>
+                                </div>
+                                <div class="location-text">${ride.from}</div>
+                            </div>
+                            <div class="ride-arrow">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="ride-to">
+                                <div class="location-icon to">
+                                    <i class="fas fa-flag"></i>
+                                </div>
+                                <div class="location-text">${ride.to}</div>
+                            </div>
+                        </div>
+                        <div class="ride-amount">
+                            <div class="amount">₹${ride.amount}</div>
+                            <div class="ride-status ${statusClass}">${statusText}</div>
+                        </div>
+                    </div>
+                    <div class="ride-details">
+                        <div class="detail-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>${new Date(ride.date).toLocaleDateString('en-IN')}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${ride.time}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-stopwatch"></i>
+                            <span>${ride.duration}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-road"></i>
+                            <span>${ride.distance}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-car"></i>
+                            <span>${ride.rideType}</span>
+                        </div>
+                        ${ride.status === 'completed' || ride.status === 'upcoming' ? `
+                        <div class="detail-item">
+                            <i class="fas fa-user"></i>
+                            <span>${ride.driver}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                rideList.appendChild(rideItem);
+            });
+        }
+
+        function setupFilters() {
+            const statusFilter = document.getElementById('statusFilter');
+            const timeFilter = document.getElementById('timeFilter');
+            
+            statusFilter.addEventListener('change', filterRides);
+            timeFilter.addEventListener('change', filterRides);
+        }
+
+        function filterRides() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const timeFilter = document.getElementById('timeFilter').value;
+            
+            let filteredRides = [...sampleRides];
+            
+            // Apply status filter
+            if (statusFilter !== 'all') {
+                filteredRides = filteredRides.filter(ride => ride.status === statusFilter);
+            }
+            
+            // Apply time filter (simplified implementation)
+            if (timeFilter !== 'all') {
+                const now = new Date();
+                filteredRides = filteredRides.filter(ride => {
+                    const rideDate = new Date(ride.date);
+                    switch (timeFilter) {
+                        case 'week':
+                            const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            return rideDate >= oneWeekAgo;
+                        case 'month':
+                            const oneMonthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+                            return rideDate >= oneMonthAgo;
+                        case 'year':
+                            const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+                            return rideDate >= oneYearAgo;
+                        default:
+                            return true;
+                    }
+                });
+            }
+            
+            loadRideHistory(filteredRides);
+        }
+    </script>
+</body>
+</html>
